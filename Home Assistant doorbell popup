@@ -1,0 +1,292 @@
+alias: "Domofon: Popup z rozmową"
+description: ""
+triggers:
+  - entity_id: binary_sensor.domofon_gosc
+    to: "on"
+    trigger: state
+actions:
+  - action: switch.turn_on
+    target:
+      entity_id: switch.tablet_ekran
+  - action: input_boolean.turn_off
+    target:
+      entity_id: input_boolean.domofon_tryb_rozmowy
+  - action: browser_mod.popup
+    data:
+      browser_id: browser_mod_xxxxx_xxxxx
+      size: large
+      timeout: 60000
+      on_dismiss:
+        - service: input_boolean.turn_off
+          target:
+            entity_id: input_boolean.domofon_tryb_rozmowy
+      content:
+        type: vertical-stack
+        cards:
+          - type: conditional
+            conditions:
+              - entity: input_boolean.domofon_tryb_rozmowy
+                state: "off"
+            card:
+              type: custom:frigate-card
+              cameras:
+                - camera_entity: camera.domofon
+                  live_provider: go2rtc
+                  go2rtc:
+                    stream: domofon_sub
+                    modes:
+                      - mse
+              menu:
+                style: hidden
+                position: bottom
+                button_size: 80
+                buttons:
+                  microphone:
+                    priority: 4
+                    enabled: false
+                  mute:
+                    priority: 3
+                    enabled: false
+                  live:
+                    priority: 5
+                    enabled: false
+                    alignment: matching
+                    icon: mdi:cctv
+                  fullscreen:
+                    priority: 2
+                    enabled: false
+                    alignment: matching
+                    icon: mdi:fullscreen
+                  camera_ui:
+                    enabled: false
+                  cameras:
+                    enabled: false
+                  clips:
+                    enabled: false
+                  download:
+                    enabled: false
+                  expand:
+                    enabled: false
+                  folders:
+                    enabled: false
+                  image:
+                    enabled: false
+                  iris:
+                    enabled: false
+                  media_player:
+                    enabled: false
+                  play:
+                    enabled: false
+                  ptz_controls:
+                    enabled: false
+                  ptz_home:
+                    enabled: false
+                  snapshots:
+                    enabled: false
+                  substreams:
+                    priority: 50
+                    enabled: false
+                    alignment: matching
+                    icon: mdi:video-input-component
+                  timeline:
+                    enabled: false
+              live:
+                show_video_controls: false
+                microphone:
+                  always_connected: false
+                controls:
+                  builtin: false
+                  title:
+                    mode: none
+                zoomable: false
+              elements:
+                - type: icon
+                  icon: mdi:phone-in-talk
+                  style:
+                    color: white
+                    background-color: rgba(76, 175, 80, 0.7)
+                    border-radius: 100%
+                    width: 54px
+                    height: 54px
+                    display: flex
+                    align-items: center
+                    justify-content: center
+                    pointer-events: all
+                    cursor: pointer
+                    bottom: 10%
+                    left: 20%
+                    transform: translate(-50%, 0) scale(1)
+                  tap_action:
+                    action: call-service
+                    service: input_boolean.turn_on
+                    target:
+                      entity_id: input_boolean.domofon_tryb_rozmowy
+                - type: icon
+                  icon: mdi:door-open
+                  style:
+                    color: white
+                    background-color: rgba(33, 150, 243, 0.7)
+                    border-radius: 100%
+                    width: 54px
+                    height: 54px
+                    display: flex
+                    align-items: center
+                    justify-content: center
+                    pointer-events: all
+                    cursor: pointer
+                    bottom: 10%
+                    left: 50%
+                    transform: translate(-50%, 0) scale(1)
+                  tap_action:
+                    action: call-service
+                    service: cover.open_cover
+                    target:
+                      entity_id: cover.furtka_wejsciowa
+                - type: icon
+                  icon: mdi:phone-hangup
+                  style:
+                    color: white
+                    background-color: rgba(244, 67, 54, 0.7)
+                    border-radius: 100%
+                    width: 54px
+                    height: 54px
+                    display: flex
+                    align-items: center
+                    justify-content: center
+                    pointer-events: all
+                    cursor: pointer
+                    bottom: 10%
+                    left: 80%
+                    transform: translate(-50%, 0) scale(1)
+                  tap_action:
+                    action: fire-dom-event
+                    browser_mod:
+                      service: browser_mod.close_popup
+          - type: conditional
+            conditions:
+              - entity: input_boolean.domofon_tryb_rozmowy
+                state: "on"
+            card:
+              type: custom:frigate-card
+              card_mod: overlay
+              cameras:
+                - camera_entity: camera.domofon
+                  live_provider: go2rtc
+                  go2rtc:
+                    stream: domofon_sub
+                    modes:
+                      - webrtc
+              menu:
+                style: overlay
+                position: bottom
+                button_size: 60
+                buttons:
+                  microphone:
+                    priority: 4
+                    enabled: true
+                  mute:
+                    priority: 3
+                    enabled: true
+                  live:
+                    priority: 5
+                    enabled: false
+                    alignment: matching
+                    icon: mdi:cctv
+                  fullscreen:
+                    priority: 2
+                    enabled: false
+                    alignment: matching
+                    icon: mdi:fullscreen
+                  camera_ui:
+                    enabled: false
+                  cameras:
+                    enabled: false
+                  clips:
+                    enabled: false
+                  download:
+                    enabled: false
+                  expand:
+                    enabled: false
+                  folders:
+                    enabled: false
+                  image:
+                    enabled: false
+                  iris:
+                    enabled: false
+                  media_player:
+                    enabled: false
+                  play:
+                    enabled: false
+                  ptz_controls:
+                    enabled: false
+                  ptz_home:
+                    enabled: false
+                  snapshots:
+                    enabled: false
+                  substreams:
+                    priority: 50
+                    enabled: false
+                    alignment: matching
+                    icon: mdi:video-input-component
+                  timeline:
+                    enabled: false
+              live:
+                show_video_controls: false
+                microphone:
+                  always_connected: true
+                preload: true
+                auto_mute:
+                  - hidden
+                auto_unmute:
+                  - selected
+                  - visible
+                  - microphone
+                controls:
+                  builtin: false
+                  title:
+                    mode: none
+                zoomable: false
+              elements:
+                - type: custom:advanced-camera-card-menu-state-icon
+                  alignment: matching
+                  enabled: true
+                  entity: switch.furtka_wejsciowa
+                  icon: mdi:door-open
+                  permanent: false
+                  priority: 1
+                  state_color: true
+                  title: Otwórz furtkę
+                  style:
+                    color: white
+                    border-radius: 100%
+                    display: flex
+                    align-items: center
+                    justify-content: center
+                    pointer-events: all
+                    cursor: pointer
+                  tap_action:
+                    action: call-service
+                    service: cover.open_cover
+                    target:
+                      entity_id: cover.furtka_wejsciowa
+                - type: icon
+                  icon: mdi:phone-hangup
+                  style:
+                    color: white
+                    background-color: rgba(244, 67, 54, 0.7)
+                    border-radius: 100%
+                    width: 52px
+                    height: 52px
+                    display: flex
+                    align-items: center
+                    justify-content: center
+                    pointer-events: all
+                    cursor: pointer
+                    bottom: 1%
+                    left: 90%
+                    transform: translate(-50%, 0) scale(1)
+                  tap_action:
+                    action: fire-dom-event
+                    browser_mod:
+                      service: browser_mod.close_popup
+mode: single
